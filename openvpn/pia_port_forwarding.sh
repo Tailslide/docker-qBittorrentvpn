@@ -19,16 +19,18 @@ CONFFILE=/config/qBittorrent/config/qBittorrent.conf
 ###### Nextgen PIA port forwarding      ##################
 
 get_auth_token () {
-    tok=$(curl --insecure --silent --show-error --request POST --max-time $curl_max_time \
+    tok=$(curl --silent --show-error --request POST --max-time $curl_max_time \
         --header "Content-Type: application/json" \
         --data "{\"username\":\"$user\",\"password\":\"$pass\"}" \
         "https://www.privateinternetaccess.com/api/client/v2/token" | jq -r '.token')
-    [ $? -ne 0 ] && echo "Failed to acquire new auth token" && exit 1
-    echo "$tok"
+    if [ -z "$tok" ] || [ "$tok" = "null" ]; then
+        echo "Failed to acquire new auth token"
+        exit 1
+    fi
 }
 
 echo "getting token"
-get_auth_token #> /dev/null 2>&1
+get_auth_token
 echo "done getting token"
 
 bind_port () {
